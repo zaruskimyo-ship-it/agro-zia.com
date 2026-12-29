@@ -50,6 +50,21 @@
   function activateSocialLinks() { const footer=document.querySelector('footer .container'); if(!footer||footer.querySelector('[data-agrozia-social]'))return; const wrap=document.createElement('div'); wrap.setAttribute('data-agrozia-social','true'); wrap.style.display='flex'; wrap.style.flexWrap='wrap'; wrap.style.gap='10px'; wrap.style.marginTop='18px'; [{label:'WhatsApp',href:'https://wa.me/message/C2C4CHM4DXFNO1',aria:'Contact Agro-Zia on WhatsApp'},{label:'Instagram @agro_zia',href:'https://www.instagram.com/agro_zia/',aria:'Agro-Zia on Instagram'}].forEach(({label,href,aria})=>{const link=document.createElement('a'); link.href=href; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent=label; link.setAttribute('aria-label',aria); link.style.display='inline-flex'; link.style.alignItems='center'; link.style.padding='7px 11px'; link.style.border='1px solid rgba(255,255,255,.25)'; link.style.borderRadius='999px'; link.style.color='#fff'; link.style.fontSize='12px'; link.style.fontWeight='700'; link.style.textDecoration='none'; wrap.appendChild(link);}); footer.appendChild(wrap); }
   function activateFooterEmails() { const footer=document.querySelector('footer .container'); if(!footer||footer.querySelector('[data-agrozia-footer-emails]'))return; const wrap=document.createElement('div'); wrap.setAttribute('data-agrozia-footer-emails','true'); wrap.style.display='flex'; wrap.style.flexWrap='wrap'; wrap.style.gap='10px'; wrap.style.marginTop='10px'; ['info@agro-zia.com','export@agro-zia.com'].forEach(label=>{const link=document.createElement('a'); link.href=`mailto:${label}`; link.textContent=label; link.style.color='#fff'; link.style.textDecoration='underline'; link.style.fontSize='12px'; link.style.fontWeight='700'; wrap.appendChild(link);}); footer.appendChild(wrap); }
   function activateProductCategoryLinks() { if(!/\/products\.html$/i.test(location.pathname))return; const grid=document.querySelector('#categories .grid3'); if(!grid||grid.querySelector('[data-agrozia-product-link]'))return; const active=getActive(); const labels={en:'View category →',ru:'Открыть категорию →',fa:'مشاهده دسته‌بندی ←',ar:'عرض الفئة ←',uz:'Kategoriyani ko‘rish →',tr:'Kategoriyi görüntüle →'}; const slugs=['fertilizers','agricultural-products','greenhouse-products','irrigation-solutions','agricultural-equipment','custom-sourcing']; grid.querySelectorAll('.card').forEach((card,index)=>{const slug=slugs[index]; if(!slug)return; const link=document.createElement('a'); link.href=`product-detail.html?lang=${active}&product=${slug}`; link.setAttribute('data-agrozia-product-link','true'); link.textContent=labels[active]; link.style.display='inline-flex'; link.style.marginTop='16px'; link.style.padding='9px 13px'; link.style.borderRadius='8px'; link.style.background='#145b3b'; link.style.color='#fff'; link.style.fontWeight='800'; link.style.fontSize='12px'; link.style.textDecoration='none'; card.appendChild(link);}); }
-  function init() { setDirection(); applyPhase4Translations(); activateZarusLink(); activateContactEmails(); activateSocialLinks(); activateFooterEmails(); activateProductCategoryLinks(); }
+  function preserveActiveLanguageLinks() {
+    const active = getActive();
+    document.querySelectorAll('a[href]').forEach(link => {
+      if (link.hasAttribute('data-lang-link')) return;
+      const raw = link.getAttribute('href') || '';
+      if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      try {
+        const url = new URL(raw, location.href);
+        if (url.origin !== location.origin) return;
+        if (!(url.pathname === '/' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'))) return;
+        url.searchParams.set('lang', active);
+        link.href = url.pathname + '?' + url.searchParams.toString() + url.hash;
+      } catch (_) {}
+    });
+  }
+  function init() { setDirection(); preserveActiveLanguageLinks(); applyPhase4Translations(); activateZarusLink(); activateContactEmails(); activateSocialLinks(); activateFooterEmails(); activateProductCategoryLinks(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
